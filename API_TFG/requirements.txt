@@ -1,0 +1,43 @@
+# Django y REST Framework
+Django==5.0.2
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+
+# Autenticación y Tokens
+djangorestframework-simplejwt==5.3.1
+
+# Base de datos
+mysqlclient==2.2.4  # Para MySQL
+
+# APIs y Clientes HTTP
+requests==2.31.0
+python-dotenv==1.0.1
+
+# Caché
+django-redis==5.4.0
+redis==5.0.1
+
+# Testing
+pytest==8.0.0
+pytest-django==4.8.0
+coverage==7.4.1
+
+# Seguridad
+django-filter==23.5
+django-ratelimit==4.1.0
+
+# Utilidades
+python-dateutil==2.8.2
+Pillow==10.2.0
+
+# Desarrollo
+black==24.1.1
+flake8==7.0.0
+isort==5.13.2
+
+# Documentación
+drf-yasg==1.21.7
+
+# Despliegue
+gunicorn==21.2.0
+whitenoise==6.6.0

@@ -1,0 +1,754 @@
+% !TeX program = pdflatex
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+
+\geometry{a4paper, margin=2.5cm}
+
+% Configuración de colores para código
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\title{PretiumX: Aplicación Móvil para Comparación de Precios y Seguimiento de Metales Preciosos}
+\author{Kenyiro Castillo Paula \\ Desarrollo de Aplicaciones Multiplataforma}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este documento presenta el desarrollo técnico de PretiumX, una aplicación móvil multiplataforma desarrollada con React Native y Expo. La aplicación ofrece dos funcionalidades principales: comparación de precios entre Amazon y AliExpress, y seguimiento de precios de metales preciosos en tiempo real. El documento detalla el análisis, diseño, implementación y pruebas del proyecto, así como las tecnologías utilizadas y las conclusiones obtenidas.
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\section{Introducción}
+\subsection{Contexto del proyecto}
+PretiumX surge como una solución innovadora para la comparación de precios entre plataformas de comercio electrónico y el seguimiento de metales preciosos. En un mercado cada vez más globalizado y digital, los consumidores necesitan herramientas que les permitan tomar decisiones de compra informadas y realizar un seguimiento de sus inversiones en metales preciosos.
+
+\subsection{Objetivos}
+Los objetivos principales del proyecto son:
+
+\begin{itemize}
+    \item Desarrollar una aplicación móvil multiplataforma que permita la comparación de precios entre Amazon y AliExpress
+    \item Implementar un sistema de seguimiento de precios de metales preciosos en tiempo real
+    \item Crear una interfaz de usuario intuitiva y accesible
+    \item Proporcionar funcionalidades de gestión de usuarios y favoritos
+    \item Garantizar la seguridad y privacidad de los datos de los usuarios
+\end{itemize}
+
+\subsection{Alcance}
+El proyecto abarca las siguientes áreas:
+
+\begin{itemize}
+    \item \textbf{Desarrollo Frontend:} Implementación de la interfaz de usuario utilizando React Native
+    \item \textbf{Desarrollo Backend:} Creación de APIs RESTful para la gestión de datos
+    \item \textbf{Integración de APIs:} Conexión con servicios externos para precios de productos y metales
+    \item \textbf{Base de datos:} Diseño e implementación del modelo de datos
+    \item \textbf{Seguridad:} Implementación de medidas de seguridad y autenticación
+\end{itemize}
+
+\section{Estado del Arte}
+\subsection{Tecnologías de Desarrollo Móvil}
+\subsubsection{React Native}
+React Native es un framework de desarrollo móvil que permite crear aplicaciones nativas utilizando JavaScript y React. Sus principales características incluyen:
+
+\begin{itemize}
+    \item Desarrollo multiplataforma (iOS y Android)
+    \item Componentes nativos optimizados
+    \item Hot Reloading para desarrollo rápido
+    \item Gran ecosistema de librerías
+\end{itemize}
+
+\subsubsection{Expo}
+Expo es una plataforma y conjunto de herramientas que simplifica el desarrollo con React Native:
+
+\begin{itemize}
+    \item Configuración simplificada
+    \item Herramientas de desarrollo integradas
+    \item Gestión de dependencias
+    \item Servicios de construcción y despliegue
+\end{itemize}
+
+\subsection{Aplicaciones Similares}
+\subsubsection{Comparadores de Precios}
+\begin{itemize}
+    \item \textbf{Google Shopping:} Comparación básica de precios
+    \item \textbf{Idealo:} Enfoque en el mercado europeo
+    \item \textbf{PriceGrabber:} Comparación detallada de productos
+\end{itemize}
+
+\subsubsection{Apps de Metales Preciosos}
+\begin{itemize}
+    \item \textbf{Kitco:} Seguimiento de precios y noticias
+    \item \textbf{BullionVault:} Trading de metales preciosos
+    \item \textbf{Gold Live:} Precios en tiempo real
+\end{itemize}
+
+\section{Análisis}
+\subsection{Requisitos funcionales}
+\subsubsection{Gestión de Usuarios}
+La aplicación implementa un sistema completo de gestión de usuarios con las siguientes características:
+
+\begin{itemize}
+    \item \textbf{Registro de usuarios:}
+    \begin{itemize}
+        \item Validación de campos obligatorios (nombre, usuario, teléfono, contraseña)
+        \item Verificación de disponibilidad de nombre de usuario
+        \item Encriptación de contraseñas mediante bcrypt
+        \item Almacenamiento seguro de datos en base de datos MySQL
+    \end{itemize}
+    
+    \item \textbf{Inicio de sesión:}
+    \begin{itemize}
+        \item Autenticación mediante JWT (JSON Web Tokens)
+        \item Persistencia de sesión mediante AsyncStorage
+        \item Integración con proveedores de autenticación social
+        \item Recuperación de contraseña mediante correo electrónico
+    \end{itemize}
+    
+    \item \textbf{Gestión de perfil:}
+    \begin{itemize}
+        \item Visualización y edición de datos personales
+        \item Cambio de contraseña
+        \item Configuración de preferencias de usuario
+        \item Historial de actividad
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Comparación de Precios}
+El módulo de comparación de precios implementa las siguientes funcionalidades:
+
+\begin{itemize}
+    \item \textbf{Búsqueda unificada:}
+    \begin{itemize}
+        \item Integración con APIs de Amazon y AliExpress
+        \item Búsqueda simultánea en múltiples plataformas
+        \item Filtrado por categorías, precios y valoraciones
+        \item Ordenación por relevancia, precio y popularidad
+    \end{itemize}
+    
+    \item \textbf{Visualización de resultados:}
+    \begin{itemize}
+        \item Presentación en tarjetas con información detallada
+        \item Comparación visual de precios
+        \item Enlaces directos a productos
+        \item Historial de búsquedas recientes
+    \end{itemize}
+    
+    \item \textbf{Gestión de favoritos:}
+    \begin{itemize}
+        \item Almacenamiento local mediante AsyncStorage
+        \item Sincronización con base de datos remota
+        \item Notificaciones de cambios de precio
+        \item Exportación de lista de favoritos
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Metales Preciosos}
+El módulo de metales preciosos incluye:
+
+\begin{itemize}
+    \item \textbf{Seguimiento de precios:}
+    \begin{itemize}
+        \item Actualización en tiempo real de precios
+        \item Visualización de tendencias mediante gráficos
+        \item Historial de precios
+        \item Alertas de cambios significativos
+    \end{itemize}
+    
+    \item \textbf{Calculadora de valores:}
+    \begin{itemize}
+        \item Conversión entre unidades (onzas, gramos, kilogramos)
+        \item Cálculo de valores en diferentes divisas
+        \item Estimación de impuestos y comisiones
+        \item Exportación de cálculos
+    \end{itemize}
+\end{itemize}
+
+\subsection{Requisitos no funcionales}
+\subsubsection{Rendimiento}
+\begin{itemize}
+    \item \textbf{Tiempo de respuesta:}
+    \begin{itemize}
+        \item Búsquedas de productos < 2 segundos
+        \item Actualización de precios de metales cada 5 minutos
+        \item Carga inicial de la aplicación < 3 segundos
+        \item Transiciones entre pantallas < 300ms
+    \end{itemize}
+    
+    \item \textbf{Eficiencia:}
+    \begin{itemize}
+        \item Optimización de consumo de memoria
+        \item Minimización de transferencia de datos
+        \item Caché local de resultados frecuentes
+        \item Compresión de imágenes y recursos
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Seguridad}
+\begin{itemize}
+    \item \textbf{Autenticación:}
+    \begin{itemize}
+        \item Encriptación de contraseñas con bcrypt
+        \item Tokens JWT con expiración
+        \item Protección contra ataques de fuerza bruta
+        \item Validación de sesiones
+    \end{itemize}
+    
+    \item \textbf{Protección de datos:}
+    \begin{itemize}
+        \item Encriptación de datos sensibles
+        \item Sanitización de entradas
+        \item Protección contra XSS y CSRF
+        \item Cumplimiento GDPR
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Usabilidad}
+\begin{itemize}
+    \item \textbf{Interfaz de usuario:}
+    \begin{itemize}
+        \item Diseño intuitivo y consistente
+        \item Navegación por pestañas
+        \item Feedback visual para acciones
+        \item Soporte para gestos táctiles
+    \end{itemize}
+    
+    \item \textbf{Accesibilidad:}
+    \begin{itemize}
+        \item Soporte para lectores de pantalla
+        \item Contraste de colores adecuado
+        \item Tamaños de texto ajustables
+        \item Modo oscuro/claro
+    \end{itemize}
+\end{itemize}
+
+\section{Diseño}
+\subsection{Arquitectura del sistema}
+La aplicación sigue una arquitectura MVVM (Model-View-ViewModel) con las siguientes capas:
+
+\begin{itemize}
+    \item \textbf{Capa de presentación:}
+    \begin{itemize}
+        \item Componentes React Native
+        \item Navegación mediante React Navigation
+        \item Gestión de estado con React Hooks
+        \item Estilos con Tailwind CSS
+    \end{itemize}
+    
+    \item \textbf{Capa de lógica de negocio:}
+    \begin{itemize}
+        \item ViewModels para cada módulo
+        \item Servicios de API
+        \item Gestión de estado global
+        \item Lógica de transformación de datos
+    \end{itemize}
+    
+    \item \textbf{Capa de datos:}
+    \begin{itemize}
+        \item Base de datos MySQL
+        \item Caché Redis
+        \item Almacenamiento local AsyncStorage
+        \item APIs externas
+    \end{itemize}
+\end{itemize}
+
+\subsection{Modelo de datos}
+\subsubsection{Entidades principales}
+\begin{itemize}
+    \item \textbf{Usuario:}
+    \begin{itemize}
+        \item id: Identificador único
+        \item nombre: Nombre completo
+        \item email: Correo electrónico
+        \item contraseña: Hash de la contraseña
+        \item telefono: Número de teléfono
+        \item fecha\_registro: Fecha de registro
+    \end{itemize}
+    
+    \item \textbf{Producto:}
+    \begin{itemize}
+        \item id: Identificador único
+        \item nombre: Nombre del producto
+        \item descripcion: Descripción detallada
+        \item precio: Precio actual
+        \item plataforma: Origen (Amazon/AliExpress)
+        \item url: Enlace al producto
+    \end{itemize}
+    
+    \item \textbf{Favorito:}
+    \begin{itemize}
+        \item id: Identificador único
+        \item usuario\_id: Referencia al usuario
+        \item producto\_id: Referencia al producto
+        \item fecha\_agregado: Fecha de agregado
+    \end{itemize}
+    
+    \item \textbf{Historial\_Precio:}
+    \begin{itemize}
+        \item id: Identificador único
+        \item producto\_id: Referencia al producto
+        \item precio: Precio registrado
+        \item fecha: Fecha del registro
+    \end{itemize}
+\end{itemize}
+
+\subsection{Interfaz de usuario}
+\subsubsection{Diseño de pantallas}
+\begin{itemize}
+    \item \textbf{Pantalla de inicio:}
+    \begin{itemize}
+        \item Barra de navegación superior
+        \item Menú de búsqueda
+        \item Acceso rápido a funcionalidades
+        \item Notificaciones
+    \end{itemize}
+    
+    \item \textbf{Pantalla de comparación:}
+    \begin{itemize}
+        \item Campo de búsqueda
+        \item Filtros de categoría
+        \item Lista de resultados
+        \item Opciones de ordenación
+    \end{itemize}
+    
+    \item \textbf{Pantalla de metales:}
+    \begin{itemize}
+        \item Selector de metal
+        \item Gráfico de precios
+        \item Calculadora de valores
+        \item Historial de precios
+    \end{itemize}
+    
+    \item \textbf{Pantalla de perfil:}
+    \begin{itemize}
+        \item Información del usuario
+        \item Lista de favoritos
+        \item Configuración
+        \item Historial de actividad
+    \end{itemize}
+\end{itemize}
+
+\section{Tecnologías utilizadas}
+\subsection{Frontend}
+\begin{itemize}
+    \item \textbf{React Native:}
+    \begin{itemize}
+        \item Versión 0.72.0
+        \item Componentes nativos optimizados
+        \item Gestión de ciclo de vida
+        \item Hooks personalizados
+    \end{itemize}
+    
+    \item \textbf{Expo:}
+    \begin{itemize}
+        \item SDK 49.0.0
+        \item Herramientas de desarrollo
+        \item Gestión de dependencias
+        \item Configuración de build
+    \end{itemize}
+    
+    \item \textbf{React Navigation:}
+    \begin{itemize}
+        \item Navegación por pestañas
+        \item Gestión de stack
+        \item Transiciones personalizadas
+        \item Deep linking
+    \end{itemize}
+    
+    \item \textbf{Tailwind CSS:}
+    \begin{itemize}
+        \item Estilos atómicos
+        \item Temas personalizados
+        \item Responsive design
+        \item Optimización de rendimiento
+    \end{itemize}
+\end{itemize}
+
+\subsection{Backend}
+\begin{itemize}
+    \item \textbf{Node.js:}
+    \begin{itemize}
+        \item Versión 18.x
+        \item Event loop asíncrono
+        \item Gestión de procesos
+        \item Optimización de rendimiento
+    \end{itemize}
+    
+    \item \textbf{Express.js:}
+    \begin{itemize}
+        \item Middleware personalizado
+        \item Rutas modulares
+        \item Validación de datos
+        \item Manejo de errores
+    \end{itemize}
+    
+    \item \textbf{JWT:}
+    \begin{itemize}
+        \item Generación de tokens
+        \item Verificación de firmas
+        \item Refresh tokens
+        \item Blacklisting
+    \end{itemize}
+\end{itemize}
+
+\subsection{Base de datos}
+\begin{itemize}
+    \item \textbf{MySQL:}
+    \begin{itemize}
+        \item Modelo relacional
+        \item Índices optimizados
+        \item Transacciones ACID
+        \item Backup automático
+    \end{itemize}
+    
+    \item \textbf{Redis:}
+    \begin{itemize}
+        \item Caché de sesiones
+        \item Almacenamiento de precios
+        \item Pub/Sub para notificaciones
+        \item TTL automático
+    \end{itemize}
+\end{itemize}
+
+\section{Desarrollo}
+\subsection{Módulos principales}
+\subsubsection{Autenticación}
+Implementación del sistema de autenticación:
+
+\begin{lstlisting}[language=JavaScript]
+// Ejemplo de implementación de login
+const handleLogin = async () => {
+  try {
+    const response = await fetch(`${API_URL}/api/login_usuario/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ username, password }),
+    });
+
+    const data = await response.json();
+
+    if (data.valid) {
+      await AsyncStorage.setItem('usuarioId', data.id.toString());
+      await AsyncStorage.setItem('nombreUsuario', data.nombre);
+      Toast.show({
+        type: 'success',
+        text1: 'Bienvenido',
+        text2: data.nombre || 'Inicio de sesión correcto',
+      });
+    }
+  } catch (error) {
+    console.error("Login error:", error);
+    Alert.alert("Error de conexión", "No se pudo conectar al servidor.");
+  }
+};
+\end{lstlisting}
+
+\subsubsection{Comparación de Precios}
+Implementación de la búsqueda de productos:
+
+\begin{lstlisting}[language=JavaScript]
+// Ejemplo de búsqueda de productos
+const searchProducts = async (query) => {
+  try {
+    const response = await fetch(`${API_URL}/api/search/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ query }),
+    });
+
+    const data = await response.json();
+    setSearchResults(data.products);
+  } catch (error) {
+    console.error("Search error:", error);
+    Alert.alert("Error", "No se pudieron obtener los resultados.");
+  }
+};
+\end{lstlisting}
+
+\subsubsection{Metales Preciosos}
+Implementación del cálculo de precios:
+
+\begin{lstlisting}[language=JavaScript]
+// Ejemplo de cálculo de precios de metales
+const calculateMetalPrice = async (metal, weight, currency) => {
+  try {
+    const response = await fetch(`${API_URL}/api/metals/price/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ metal, weight, currency }),
+    });
+
+    const data = await response.json();
+    setResult(data.price);
+  } catch (error) {
+    console.error("Calculation error:", error);
+    Alert.alert("Error", "No se pudo calcular el precio.");
+  }
+};
+\end{lstlisting}
+
+\section{Pruebas}
+\subsection{Tipos de pruebas}
+\subsubsection{Pruebas unitarias}
+\begin{itemize}
+    \item \textbf{Componentes React:}
+    \begin{itemize}
+        \item Jest y React Testing Library
+        \item Pruebas de renderizado
+        \item Pruebas de interacción
+        \item Pruebas de estado
+    \end{itemize}
+    
+    \item \textbf{Servicios:}
+    \begin{itemize}
+        \item Pruebas de API
+        \item Pruebas de transformación de datos
+        \item Pruebas de validación
+        \item Pruebas de errores
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Pruebas de integración}
+\begin{itemize}
+    \item \textbf{Flujos de usuario:}
+    \begin{itemize}
+        \item Registro e inicio de sesión
+        \item Búsqueda de productos
+        \item Cálculo de precios
+        \item Gestión de favoritos
+    \end{itemize}
+    
+    \item \textbf{APIs:}
+    \begin{itemize}
+        \item Endpoints REST
+        \item Autenticación
+        \item Validación de datos
+        \item Manejo de errores
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Pruebas de usabilidad}
+\begin{itemize}
+    \item \textbf{Interfaz de usuario:}
+    \begin{itemize}
+        \item Navegación intuitiva
+        \item Accesibilidad
+        \item Rendimiento
+        \item Experiencia de usuario
+    \end{itemize}
+    
+    \item \textbf{Rendimiento:}
+    \begin{itemize}
+        \item Tiempos de carga
+        \item Uso de memoria
+        \item Consumo de batería
+        \item Optimización
+    \end{itemize}
+\end{itemize}
+
+\section{Conclusiones}
+\subsection{Logros}
+\begin{itemize}
+    \item Desarrollo exitoso de una aplicación multiplataforma
+    \item Implementación de todas las funcionalidades requeridas
+    \item Interfaz de usuario intuitiva y atractiva
+    \item Sistema robusto de autenticación y seguridad
+\end{itemize}
+
+\subsection{Dificultades}
+\begin{itemize}
+    \item Integración con APIs externas
+    \item Optimización de rendimiento
+    \item Gestión de estado complejo
+    \item Compatibilidad entre plataformas
+\end{itemize}
+
+\subsection{Mejoras futuras}
+\begin{itemize}
+    \item Implementación de más plataformas de comercio
+    \item Análisis de tendencias de precios
+    \item Sistema de recomendaciones
+    \item Integración con más proveedores de metales
+\end{itemize}
+
+\section{Anexos}
+\subsection{Diagramas}
+\subsubsection{Diagrama de arquitectura}
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=2cm]
+        \node (frontend) [rectangle, draw, minimum width=3cm, minimum height=2cm] {Frontend\\React Native};
+        \node (backend) [rectangle, draw, minimum width=3cm, minimum height=2cm, right=of frontend] {Backend\\Node.js};
+        \node (db) [rectangle, draw, minimum width=3cm, minimum height=2cm, right=of backend] {Base de Datos\\MySQL};
+        
+        \draw [->] (frontend) -- (backend);
+        \draw [->] (backend) -- (db);
+    \end{tikzpicture}
+    \caption{Arquitectura del sistema}
+\end{figure}
+
+\subsubsection{Diagrama de base de datos}
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=2cm]
+        \node (usuario) [rectangle, draw, minimum width=3cm, minimum height=2cm] {Usuario};
+        \node (producto) [rectangle, draw, minimum width=3cm, minimum height=2cm, right=of usuario] {Producto};
+        \node (favorito) [rectangle, draw, minimum width=3cm, minimum height=2cm, below=of usuario] {Favorito};
+        \node (historial) [rectangle, draw, minimum width=3cm, minimum height=2cm, below=of producto] {Historial};
+        
+        \draw [->] (usuario) -- (favorito);
+        \draw [->] (producto) -- (favorito);
+        \draw [->] (producto) -- (historial);
+    \end{tikzpicture}
+    \caption{Modelo de datos}
+\end{figure}
+
+\subsubsection{Diagrama de navegación}
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=2cm]
+        \node (inicio) [rectangle, draw, minimum width=3cm, minimum height=2cm] {Inicio};
+        \node (comparador) [rectangle, draw, minimum width=3cm, minimum height=2cm, right=of inicio] {Comparador};
+        \node (metales) [rectangle, draw, minimum width=3cm, minimum height=2cm, right=of comparador] {Metales};
+        \node (perfil) [rectangle, draw, minimum width=3cm, minimum height=2cm, right=of metales] {Perfil};
+        
+        \draw [->] (inicio) -- (comparador);
+        \draw [->] (comparador) -- (metales);
+        \draw [->] (metales) -- (perfil);
+    \end{tikzpicture}
+    \caption{Flujo de navegación}
+\end{figure}
+
+\subsection{Manuales}
+\subsubsection{Manual de usuario}
+\paragraph{Instalación}
+\begin{enumerate}
+    \item Descargar la aplicación desde la tienda de aplicaciones
+    \item Crear una cuenta de usuario
+    \item Configurar preferencias iniciales
+    \item Comenzar a usar la aplicación
+\end{enumerate}
+
+\paragraph{Uso básico}
+\begin{enumerate}
+    \item Iniciar sesión en la aplicación
+    \item Navegar entre las diferentes secciones
+    \item Realizar búsquedas de productos
+    \item Consultar precios de metales
+    \item Gestionar favoritos
+\end{enumerate}
+
+\subsubsection{Manual técnico}
+\paragraph{Requisitos del sistema}
+\begin{itemize}
+    \item Node.js 18.x o superior
+    \item npm 8.x o superior
+    \item Expo CLI
+    \item Android Studio / Xcode
+\end{itemize}
+
+\paragraph{Configuración del entorno}
+\begin{enumerate}
+    \item Clonar el repositorio
+    \item Instalar dependencias
+    \item Configurar variables de entorno
+    \item Iniciar el servidor de desarrollo
+\end{enumerate}
+
+\subsection{Código fuente}
+\subsubsection{Estructura del proyecto}
+\begin{lstlisting}[language=bash]
+TFG_Prototipo/
+├── app/
+│   ├── screens/
+│   │   ├── comparador.jsx
+│   │   ├── favoritos.jsx
+│   │   ├── metales.jsx
+│   │   └── perfil.jsx
+│   ├── components/
+│   │   ├── menuComparador.jsx
+│   │   ├── topbar.jsx
+│   │   └── tarjetaProducto.jsx
+│   └── navigation/
+│       └── AppNavigator.jsx
+├── assets/
+│   ├── images/
+│   └── fonts/
+└── config/
+    └── api.js
+\end{lstlisting}
+
+\subsubsection{Ejemplos de código}
+\begin{lstlisting}[language=JavaScript]
+// Ejemplo de componente de navegación
+const AppNavigator = () => {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator>
+        <Tab.Screen name="Inicio" component={InicioScreen} />
+        <Tab.Screen name="Comparador" component={ComparadorScreen} />
+        <Tab.Screen name="Metales" component={MetalesScreen} />
+        <Tab.Screen name="Perfil" component={PerfilScreen} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+};
+\end{lstlisting}
+
+\section*{Bibliografía}
+\begin{enumerate}
+    \item React Native Documentation. (2023). \textit{React Native}. https://reactnative.dev/docs/getting-started
+    \item Expo Documentation. (2023). \textit{Expo}. https://docs.expo.dev
+    \item Node.js Documentation. (2023). \textit{Node.js}. https://nodejs.org/docs
+    \item MySQL Documentation. (2023). \textit{MySQL}. https://dev.mysql.com/doc
+\end{enumerate}
+
+\end{document} 

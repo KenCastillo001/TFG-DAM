@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql_tfg
+    restart: always
+    environment:
+      MYSQL_DATABASE: tfg_db
+      MYSQL_USER: tfg_user
+      MYSQL_PASSWORD: tfg_pass
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./API_TFG
+      dockerfile: Dockerfile
+    container_name: django_tfg
+    command: >
+     sh -c "./wait-for-it.sh db:3306 --timeout=30 --strict -- 
+         python manage.py migrate &&
+         python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./API_TFG:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_DB_HOST=db
+      - DJANGO_DB_NAME=tfg_db
+      - DJANGO_DB_USER=tfg_user
+      - DJANGO_DB_PASSWORD=tfg_pass
+      - DJANGO_DB_PORT=3306
+      - DJANGO_SECRET_KEY=changeme
+      - DJANGO_DEBUG=1
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./TFG_Prototipo
+      dockerfile: Dockerfile
+    container_name: expo_tfg
+    volumes:
+      - ./TFG_Prototipo:/app
+    ports:
+    - "8082:8081"  # Acceso web
+    - "19000:19000"  # Opcional: app móvil
+    - "19001:19001"
+    - "19002:19002"
+
+    environment:
+      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+      - REACT_NATIVE_PACKAGER_HOSTNAME=0.0.0.0
+    command: npx expo start --web
+
+
+volumes:
+  db_data: 
